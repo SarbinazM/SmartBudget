@@ -1,0 +1,141 @@
+import kotlin.math.abs
+
+enum class ExpenseCategory(val title: String) {
+    FOOD("Oziq-ovqat"),
+    TRANSPORT("Transport"),
+    EDUCATION("O'qish / Kurslar"),
+    HEALTH("Salomatlik"),
+    BILLS("Kommunal va internet"),
+    OTHER("Boshqa")
+}
+
+abstract class Transaction(
+    val id: Int,
+    val amount: Double,
+    val note: String
+) {
+    init {
+        require(amount > 0) { "Summa 0 dan katta bo'lishi kerak!" }
+    }
+
+    abstract fun signedAmount(): Double
+    open fun summary(): String = "#$id | ${formatMoney(amount)} | $note"
+
+    protected fun formatMoney(value: Double): String = "${"%,.0f".format(value)} so'm"
+}
+
+class Income(
+    id: Int,
+    amount: Double,
+    val source: String,
+    note: String = ""
+) : Transaction(id, amount, note) {
+
+    override fun signedAmount(): Double = amount
+
+    override fun summary(): String {
+        val extra = if (note.isNotBlank()) " ($note)" else ""
+        return "[KIRIM] #${id} | +${formatMoney(amount)} | Manba: $source$extra"
+    }
+}
+
+class Expense(
+    id: Int,
+    amount: Double,
+    val category: ExpenseCategory,
+    note: String = ""
+) : Transaction(id, amount, note) {
+
+    override fun signedAmount(): Double = -amount
+
+    override fun summary(): String {
+        val extra = if (note.isNotBlank()) " ($note)" else ""
+        return "[XARAJAT] #${id} | -${formatMoney(amount)} | ${category.title}$extra"
+    }
+}
+
+class BudgetTracker(private val monthlyExpenseLimit: Double) {
+    private val transactions = mutableListOf<Transaction>()
+    private var nextId = 1
+
+    fun addIncome(amount: Double, source: String, note: String = ""): Income {
+        val item = Income(nextId++, amount, source, note)
+        transactions.add(item)
+        return item
+    }
+
+    fun addExpense(amount: Double, category: ExpenseCategory, note: String = ""): Expense {
+        val item = Expense(nextId++, amount, category, note)
+        transactions.add(item)
+        return item
+    }
+
+    fun totalIncome(): Double =
+        transactions.filterIsInstance<Income>().sumOf { it.amount }
+
+    fun totalExpense(): Double =
+        transactions.filterIsInstance<Expense>().sumOf { it.amount }
+
+    fun currentBalance(): Double =
+        transactions.sumOf { it.signedAmount() }
+
+    fun remainingLimit(): Double =
+        monthlyExpenseLimit - totalExpense()
+
+    fun expensesByCategory(): Map<ExpenseCategory, Double> =
+        transactions
+            .filterIsInstance<Expense>()
+            .groupBy { it.category }
+            .mapValues { entry -> entry.value.sumOf { it.amount } }
+
+    fun printReport() {
+        val income = totalIncome()
+        val expense = totalExpense()
+        val balance = currentBalance()
+        val limitLeft = remainingLimit()
+
+        println("==========================================")
+        println("       SHAXSIY BYUDJET HISOBOTI")
+        println("==========================================")
+        println("Jami kirim:       +${"%,.0f".format(income)} so'm")
+        println("Jami xarajat:     -${"%,.0f".format(expense)} so'm")
+        val sign = if (balance >= 0) "+" else "-"
+        println("Joriy qoldiq:     $sign${"%,.0f".format(abs(balance))} so'm")
+        println("Oylik limit:      ${"%,.0f".format(monthlyExpenseLimit)} so'm")
+
+        if (limitLeft >= 0) {
+            println("Limitdan qolgan:  ${"%,.0f".format(limitLeft)} so'm")
+        } else {
+            println("OGOHLANTIRISH! Limit ${"%,.0f".format(abs(limitLeft))} so'mga oshib ketdi!")
+        }
+
+        println("\n--- Xarajatlar kategoriyalar bo'yicha ---")
+        val byCategory = expensesByCategory()
+        if (byCategory.isEmpty()) {
+            println("Hozircha xarajatlar yo'q.")
+        } else {
+            byCategory.forEach { (category, sum) ->
+                val percent = if (expense > 0) (sum / expense) * 100 else 0.0
+                println("- ${category.title}: ${"%,.0f".format(sum)} so'm (${"%.1f".format(percent)}%)")
+            }
+        }
+
+        println("\n--- Barcha yozuvlar ---")
+        transactions.forEach { println(it.summary()) }
+        println("==========================================")
+    }
+}
+
+fun main() {
+    val tracker = BudgetTracker(monthlyExpenseLimit = 1_500_000.0)
+
+    tracker.addIncome(1_200_000.0, "Stipendiya / Yordam", "Noyabr oyi")
+    tracker.addIncome(450_000.0, "Frilans mini-sayt", "HTML/CSS/JS buyurtma")
+
+    tracker.addExpense(180_000.0, ExpenseCategory.EDUCATION, "Kitob va o'quv materiallari")
+    tracker.addExpense(95_000.0, ExpenseCategory.TRANSPORT, "Yo'l haqi")
+    tracker.addExpense(240_000.0, ExpenseCategory.FOOD, "Tushlik va mahsulotlar")
+    tracker.addExpense(65_000.0, ExpenseCategory.BILLS, "Mobil internet")
+
+    tracker.printReport()
+}
