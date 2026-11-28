@@ -1,46 +1,72 @@
 <h1 align="center">💸 SmartBudget</h1>
 <p align="center">
   <b>Shaxsiy byudjet, kirim-xarajat va oylik limit nazoratchisi</b><br>
-  <sub>Built with Kotlin & Object-Oriented Programming (OOP)</sub>
+  <sub>Kotlin • OOP • Konsol ilova</sub>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
-  <img src="https://img.shields.io/badge/Paradigm-OOP-00A86B?style=for-the-badge" alt="OOP" />
-  <img src="https://img.shields.io/badge/Status-Active%20Development-blue?style=for-the-badge" alt="Status" />
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/OOP-Architecture-00A86B?style=for-the-badge" alt="OOP" />
+  <img src="https://img.shields.io/badge/CLI-Console%20App-0e75b6?style=for-the-badge" alt="CLI" />
 </p>
 
 ---
 
-### ✨ Loyiha haqida
-**SmartBudget** — kundalik daromad va xarajatlarni hisoblab borish, qaysi sohaga qancha mablag‘ sarflanayotganini foizlarda ko‘rish va oylik xarajat limitidan chiqib ketmaslikka yordam beradigan konsol ilovasi.
+### 📌 Qisqacha ko‘rinish
 
-### 🚀 Asosiy imkoniyatlar
-* **Kirim va xarajatlarni qayd etish:** har bir amalni alohida tartib raqami (`#id`), summa va izoh bilan saqlash
-* **Joriy qoldiqni hisoblash:** umumiy daromad, umumiy xarajat va sof qoldiqni avtomatik aniqlash
-* **Limit nazorati:** belgilangan oylik limitdan qancha qolganini yoki qanchaga oshib ketganini ko‘rsatish
-* **Kategoriyalar tahlili:** xarajatlar bo‘yicha foiz va summa hisobotini chiqarish (`Oziq-ovqat`, `Transport`, `O'qish / Kurslar`, `Salomatlik`, `Kommunal va internet`, `Boshqa`)
+<table>
+  <tr>
+    <th align="left">Imkoniyat</th>
+    <th align="left">Nima qiladi?</th>
+  </tr>
+  <tr>
+    <td><b>💰 Balans va kirim-xarajat</b></td>
+    <td>Kirim (<code>+</code>) va xarajat (<code>-</code>) amallarini qo‘shib, joriy qoldiqni hisoblaydi</td>
+  </tr>
+  <tr>
+    <td><b>🎯 Oylik limit nazorati</b></td>
+    <td>Belgilangan limitdan qancha qolgani yoki oshib ketganini ko‘rsatadi</td>
+  </tr>
+  <tr>
+    <td><b>📊 Kategoriya tahlili</b></td>
+    <td>Har bir yo‘nalish ulushini summa va foizda chiqaradi</td>
+  </tr>
+</table>
 
-### 🧩 OOP arxitekturasi
-* `ExpenseCategory` (`enum class`) — xarajat yo‘nalishlari ro‘yxati
+---
+
+### 📈 Namuna hisobot (Vizual ko‘rinish)
+
+| Ko‘rsatkich | Qiymat |
+| :--- | :--- |
+| **Jami kirim** | `+1,650,000 so'm` |
+| **Jami xarajat** | `-580,000 so'm` |
+| **Joriy qoldiq** | `+1,070,000 so'm` |
+| **Oylik limit** | `1,500,000 so'm` |
+| **Limitdan qolgan** | `920,000 so'm` |
+
+**Xarajatlar ulushi:**
+* `Oziq-ovqat` — `240,000 so'm` (`41.4%`) — `🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜`
+* `O'qish / Kurslar` — `180,000 so'm` (`31.0%`) — `🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜`
+* `Transport` — `95,000 so'm` (`16.4%`) — `🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜`
+* `Kommunal va internet` — `65,000 so'm` (`11.2%`) — `🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜`
+
+---
+
+### 🧩 OOP tuzilmasi
+
+<details>
+<summary><b>Klasslar va vazifalarini ko‘rish uchun bosing</b></summary>
+
+* `ExpenseCategory` (`enum class`) — xarajat kategoriyalari
 * `Transaction` (`abstract class`) — umumiy baza klass (`signedAmount()`, `open fun summary()`, `protected fun formatMoney()`)
-* `Income` va `Expense` (`class`) — meros olish va metodlarni qayta yozish (`override`) orqali kirim va xarajat tavsifi
-* `BudgetTracker` (`class`) — ichki ro‘yxatni (`private val transactions`) boshqaradi va yakuniy hisobotni shakllantiradi
+* `Income` & `Expense` (`class`) — meros olish va `override` orqali alohida tavsif
+* `BudgetTracker` (`class`) — `private val transactions` ro‘yxatini boshqaradi va hisobot chiqaradi
 
-### 📊 Hisobot namunasi
-```text
-==========================================
-       SHAXSIY BYUDJET HISOBOTI
-==========================================
-Jami kirim:       +1,650,000 so'm
-Jami xarajat:     -580,000 so'm
-Joriy qoldiq:     +1,070,000 so'm
-Oylik limit:      1,500,000 so'm
-Limitdan qolgan:  920,000 so'm
+</details>
 
---- Xarajatlar kategoriyalar bo'yicha ---
-- Oziq-ovqat: 240,000 so'm (41.4%)
-- O'qish / Kurslar: 180,000 so'm (31.0%)
-- Transport: 95,000 so'm (16.4%)
-- Kommunal va internet: 65,000 so'm (11.2%)
-==========================================
+---
+
+<p align="center">
+  Muallif: <b>Maxambetalieva Sarbinaz</b> (<code>SarbinazM</code>)
+</p>
